@@ -1,0 +1,91 @@
+classDiagram
+    %% Singleton
+    class DatabaseManager {
+        -static DatabaseManager _instance
+        -string _connectionString
+        -DatabaseManager()
+        +static DatabaseManager Instance
+        +InitializeDatabase()
+        +GetAllProducts() List~IProduct~
+    }
+
+    %% Interfaces and Models
+    class IProduct {
+        <<interface>>
+        +int Id
+        +string Name
+        +decimal Price
+        +string Category
+    }
+    class Drink {
+        +string Size
+        +string Temperature
+        +int SugarLevel
+        +string MilkType
+    }
+    class Food {
+        +bool IsHeated
+    }
+    
+    IProduct <|.. Drink
+    IProduct <|.. Food
+    DatabaseManager ..> IProduct : Manages
+
+    %% Factory Method
+    class ProductFactory {
+        +static IProduct CreateProduct(type, name, price)
+    }
+    ProductFactory ..> Drink : Creates
+    ProductFactory ..> Food : Creates
+
+    %% Abstract Factory
+    class ICafeFactory {
+        <<interface>>
+        +CreateDrink() Drink
+        +CreateFood() Food
+    }
+    class MorningComboFactory {
+        +CreateDrink() Drink
+        +CreateFood() Food
+    }
+    class EveningComboFactory {
+        +CreateDrink() Drink
+        +CreateFood() Food
+    }
+    ICafeFactory <|.. MorningComboFactory
+    ICafeFactory <|.. EveningComboFactory
+    MorningComboFactory ..> ProductFactory : Uses
+    EveningComboFactory ..> ProductFactory : Uses
+
+    %% Builder
+    class DrinkBuilder {
+        -Drink _drink
+        +DrinkBuilder(name, basePrice)
+        +SetSize(size) DrinkBuilder
+        +SetTemperature(temp) DrinkBuilder
+        +SetMilkType(milk) DrinkBuilder
+        +SetSugarLevel(level) DrinkBuilder
+        +Build() Drink
+    }
+    DrinkBuilder *-- Drink : Builds
+
+    %% Prototype
+    class ICloneable {
+        <<interface>>
+        +Clone() object
+    }
+    class CartItem {
+        +IProduct Product
+        +int Quantity
+        +Clone() object
+    }
+    ICloneable <|.. CartItem
+    CartItem o-- IProduct : Contains
+
+    %% UI Link (Simplified)
+    class Form1 {
+        -BindingList~CartItem~ _cart
+    }
+    Form1 --> DatabaseManager : Reads
+    Form1 o-- CartItem : Manages Cart
+    Form1 ..> ICafeFactory : Applies Combos
